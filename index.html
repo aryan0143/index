@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quiz</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f4f4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+    .quiz-container {
+      background: #fff;
+      padding: 20px 40px;
+      border-radius: 12px;
+      box-shadow: 0px 4px 12px rgba(0,0,0,0.15);
+      width: 600px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .question {
+      font-size: 18px;
+      font-weight: bold;
+    }
+    .answers {
+      margin: 15px 0;
+    }
+    .answers label {
+      display: block;
+      margin-bottom: 10px;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .answers label:hover {
+      background: #eaf4ff;
+    }
+    input[type="radio"] {
+      margin-right: 10px;
+    }
+    .next-btn {
+      display: block;
+      margin: 20px auto 0;
+      font-size: 30px;
+      color: blue;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+    .result {
+      text-align: center;
+      font-size: 20px;
+      font-weight: bold;
+    }
+    .timer {
+      text-align: right;
+      font-weight: bold;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <div class="quiz-container">
+    <h1>Quiz</h1>
+    <div class="timer">Time Left: <span id="time">20:00</span></div>
+    <div id="quiz"></div>
+    <button id="next" class="next-btn">➡️</button>
+    <div id="result" class="result"></div>
+  </div>
+
+  <script>
+    const quizData = [
+      { q: "Which financial statement shows revenues and expenses?", a: ["Balance Sheet","Income Statement","Cash Flow Statement","Equity Statement"], correct: 1 },
+      { q: "Assets = Liabilities + ?", a: ["Revenue","Capital","Equity","Expenses"], correct: 2 },
+      { q: "Which statement shows cash inflows and outflows?", a: ["Balance Sheet","Income Statement","Cash Flow Statement","Equity Statement"], correct: 2 },
+      { q: "Which report shows a company’s financial position at a point in time?", a: ["Balance Sheet","Income Statement","Cash Flow Statement","Equity Statement"], correct: 0 },
+      { q: "Retained earnings appear in which statement?", a: ["Balance Sheet","Cash Flow","Income Statement","Equity Statement"], correct: 3 },
+      { q: "Which account is an asset?", a: ["Accounts Payable","Accounts Receivable","Revenue","Expenses"], correct: 1 },
+      { q: "Depreciation is shown in?", a: ["Balance Sheet","Income Statement","Equity","Cash Flow"], correct: 1 },
+      { q: "Which account is a liability?", a: ["Cash","Inventory","Loans Payable","Capital"], correct: 2 },
+      { q: "Which statement covers a period of time?", a: ["Balance Sheet","Income Statement","Trial Balance","Equity Statement"], correct: 1 },
+      { q: "What type of account is ‘Salaries Expense’?", a: ["Asset","Liability","Expense","Equity"], correct: 2 },
+      { q: "Which account increases owner’s equity?", a: ["Expenses","Revenue","Withdrawals","Depreciation"], correct: 1 },
+      { q: "Which side are assets recorded on in a balance sheet?", a: ["Right","Left","Bottom","Top"], correct: 1 },
+      { q: "Cash is classified as?", a: ["Equity","Revenue","Asset","Liability"], correct: 2 },
+      { q: "Which account decreases with a credit entry?", a: ["Revenue","Liability","Asset","Capital"], correct: 2 },
+      { q: "Which is an intangible asset?", a: ["Goodwill","Cash","Building","Machinery"], correct: 0 },
+      { q: "Which is a financing activity?", a: ["Issuing shares","Buying inventory","Paying salaries","Paying electricity"], correct: 0 },
+      { q: "Which account represents what the business owes?", a: ["Asset","Expense","Liability","Equity"], correct: 2 },
+      { q: "Dividends paid are shown in?", a: ["Cash Flow","Balance Sheet","Income Statement","Trial Balance"], correct: 0 },
+      { q: "Which is a current asset?", a: ["Building","Machinery","Cash","Goodwill"], correct: 2 },
+      { q: "Capital introduced is part of?", a: ["Equity","Liabilities","Assets","Revenue"], correct: 0 }
+    ];
+
+    let current = 0;
+    let score = 0;
+    let time = 20 * 60; // 20 min in seconds
+
+    const quizEl = document.getElementById("quiz");
+    const nextBtn = document.getElementById("next");
+    const resultEl = document.getElementById("result");
+    const timeEl = document.getElementById("time");
+
+    function loadQuiz() {
+      if (current < quizData.length) {
+        let q = quizData[current];
+        quizEl.innerHTML = `
+          <div class="question">Question ${current+1} of ${quizData.length}</div>
+          <p><b>${q.q}</b></p>
+          <div class="answers">
+            ${q.a.map((opt,i)=>`
+              <label><input type="radio" name="answer" value="${i}"> ${String.fromCharCode(97+i)}. ${opt}</label>
+            `).join("")}
+          </div>
+        `;
+      } else {
+        endQuiz();
+      }
+    }
+
+    function endQuiz() {
+      quizEl.style.display = "none";
+      nextBtn.style.display = "none";
+      resultEl.innerHTML = `🎉 You scored ${score} out of ${quizData.length}`;
+    }
+
+    nextBtn.addEventListener("click", () => {
+      const answer = document.querySelector("input[name='answer']:checked");
+      if (answer && parseInt(answer.value) === quizData[current].correct) {
+        score++;
+      }
+      current++;
+      loadQuiz();
+    });
+
+    function updateTimer() {
+      let minutes = Math.floor(time / 60);
+      let seconds = time % 60;
+      timeEl.textContent = `${minutes}:${seconds < 10 ? "0" : ""}${seconds}`;
+      time--;
+      if (time < 0) {
+        endQuiz();
+      }
+    }
+
+    setInterval(updateTimer, 1000);
+    loadQuiz();
+  </script>
+</body>
+</html>
